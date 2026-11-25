@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="이강희의 PLC·HMI 개인 프로젝트. 소재 분류·가공·자동 적재 공정과 서보 오류 재개 차단 문제 해결 과정을 정리했습니다.">
+  <meta name="theme-color" content="#142033">
+  <meta property="og:title" content="이강희 — 소재 분류·가공·적재 자동화 시스템">
+  <meta property="og:description" content="공정 구성, PLC·HMI 구현, 시뮬레이터 검증과 문제 해결 기록">
+  <meta property="og:type" content="website">
+  <title>이강희 | PLC 자동화 프로젝트</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 이동</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#main">이강희<span>프로젝트 포트폴리오</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button>
+      <nav id="navigation" aria-label="주요 메뉴">
+        <a href="#process">공정</a><a href="#control">제어</a><a href="#troubleshooting">문제 해결</a><a href="#verification">검증</a>
+        <a class="pdf-link" href="assets/portfolio.pdf" download="이강희_자동화시스템_포트폴리오.pdf">PDF 다운로드</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="project-title">
+      <div class="hero-copy">
+        <p class="eyebrow">PLC · HMI · SERVO</p>
+        <h1 id="project-title">소재 분류·가공·적재<br>자동화 시스템</h1>
+        <p class="hero-intro">PLC 수업에서 배운 내용을 연결해 만든 개인 최종 프로젝트입니다. 소재별 처리 경로를 나누고, 서보 오류가 남아 있을 때 운전 재개를 막는 조건까지 확인했습니다.</p>
+        <dl class="project-facts"><div><dt>기간</dt><dd>1개월</dd></div><div><dt>형태</dt><dd>개인 최종 프로젝트</dd></div><div><dt>환경</dt><dd>Q03UDV · GX Works2 · GT Designer3</dd></div></dl>
+        <div class="hero-actions"><a class="button primary" href="#demo">전체 공정 시연</a><a class="text-link" href="#troubleshooting">문제 해결 과정 보기</a></div>
+      </div>
+      <figure class="hero-figure"><img src="assets/equipment-overview.jpg" alt="컨베이어, 실린더와 좌우 3단 적재 창고로 구성한 프로젝트 장비" width="1280" height="1100" fetchpriority="high"><figcaption>프로젝트 장비 구성. 최종 운전 장면은 촬영 후 추가합니다.</figcaption></figure>
+    </section>
+
+    <section id="demo" class="section wrap" aria-labelledby="demo-title">
+      <div class="section-heading"><p class="eyebrow">DEMONSTRATION</p><h2 id="demo-title">전체 공정 시연</h2><p>공급부터 가공, 재질 판별과 적재까지 이어지는 흐름을 보여줍니다.</p></div>
+      <div class="media-slot demo-slot" data-media="demo" data-title="전체 공정 시연" data-description="최종 프로그램으로 촬영한 전체 공정 영상이 들어갈 자리입니다."></div>
+    </section>
+
+    <section id="process" class="section section-tint" aria-labelledby="process-title">
+      <div class="wrap">
+        <div class="section-heading"><p class="eyebrow">PROCESS</p><h2 id="process-title">소재에 따라 처리 경로를 나눴습니다</h2><p>사각 소재를 우선 처리하고, 원형 소재는 가공한 뒤 분류하도록 구성했습니다.</p></div>
+        <div class="process-layout">
+          <figure class="process-photo"><img src="assets/process-overview.jpg" alt="소재 공급부, 컨베이어와 적재 창고의 배치" width="1280" height="1200" loading="lazy"><figcaption>공급부와 이송부, 적재 창고를 연결한 장비 구성</figcaption></figure>
+          <ol class="process-list">
+            <li><h3>소재 공급</h3><p>원형·사각 소재의 공급 센서 상태를 확인합니다.</p></li>
+            <li><h3>가공</h3><p>원형 소재는 드릴 가공을 거쳐 다음 공정으로 이송합니다.</p></li>
+            <li><h3>재질 판별</h3><p>용량형·유도형 센서 신호를 확인해 재질을 판별합니다.</p></li>
+            <li><h3>경로 분기</h3><p>비금속은 배출하고, 금속은 적재 경로로 이송합니다.</p></li>
+            <li><h3>서보 적재</h3><p>사각은 좌측, 원형은 우측 3단 창고에 적재합니다.</p></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="control" class="section wrap" aria-labelledby="control-title">
+      <div class="section-heading"><p class="eyebrow">CONTROL</p><h2 id="control-title">동작의 완료 조건을 확인하며 다음 단계로</h2><p>센서 신호와 위치 데이터를 기준으로 각 동작을 연결했습니다.</p></div>
+      <div class="feature-pair">
+        <article><div class="media-slot" data-media="classification" data-title="소재 판별과 분기" data-description="금속·비금속이 서로 다른 경로로 이동하는 장면을 추가합니다."></div><h3>센서 신호에 따른 경로 분기</h3><p>용량형·유도형 센서로 재질을 판별하고 소재별 배출·적재 경로를 나눴습니다.</p></article>
+        <article><div class="media-slot" data-media="stacking" data-title="흡착과 층별 적재" data-description="흡착, 층 이동, 적재와 중간 복귀 장면을 추가합니다."></div><h3>위치 데이터에 따른 적재</h3><p>P2에서 흡착하고 P3~P5로 적재합니다. 작업 후에는 P1 중간 위치로 복귀하도록 구성했습니다.</p></article>
+      </div>
+      <p class="technical-note">BSFL로 단계 전환을 구성하고, D0로 현재 공정 단계를 표시했습니다.</p>
+    </section>
+
+    <section id="hmi" class="section section-tint" aria-labelledby="hmi-title">
+      <div class="wrap">
+        <div class="section-heading"><p class="eyebrow">OPERATION</p><h2 id="hmi-title">운전·설정·점검을 나눈 HMI</h2><p>MAIN, SEQUENCE, SERVO, MANUAL, ALARM의 5개 화면으로 구성했습니다.</p></div>
+        <div class="hmi-layout"><div class="media-slot" data-media="hmiMain" data-title="MAIN 운전 화면" data-description="현재 공정, 수량과 적재량을 확인하는 최종 화면을 추가합니다."></div><div class="hmi-details"><div class="media-slot" data-media="hmiServo" data-title="SERVO 위치·점검" data-description="서보 상태와 점검 화면을 추가합니다."></div><div class="media-slot" data-media="hmiAlarm" data-title="ALARM 원인·조치" data-description="현재 알람과 조치 내용을 확인하는 화면을 추가합니다."></div></div></div>
+        <p class="technical-note">운전 중 확인할 정보와 설정·점검 기능을 화면별로 구분했습니다.</p>
+      </div>
+    </section>
+
+    <section id="troubleshooting" class="section wrap" aria-labelledby="trouble-title">
+      <div class="section-heading"><p class="eyebrow">TROUBLESHOOTING</p><h2 id="trouble-title">문제 해결 기록</h2><p>어떤 조건에서 문제가 생겼고, 무엇을 바꿔 확인했는지 정리했습니다.</p></div>
+      <article class="case primary-case">
+        <header class="case-header"><span class="scope-label">GX Simulator2 검증</span><h3>서보 오류가 남아 있으면 재개를 차단</h3><p>알람을 지우는 동작과 운전을 다시 허가하는 조건을 분리했습니다.</p></header>
+        <div class="case-columns"><div class="case-story">
+          <h4>확인한 문제</h4><p>서보 오류(M61)가 남은 상태에서 알람 리셋 후 이어하기를 누르는 조건을 확인했습니다.</p>
+          <h4>원인과 수정</h4><p>오류 발생 순간의 처리에 더해, 지속 중인 오류를 재개 조건에서 직접 확인할 필요가 있었습니다.</p>
+          <div class="logic-change"><p>재개 조건에 <code>ANI M61</code> 추가</p><p>공통 정지 조건에 <code>OR M61</code> 추가</p></div>
+        </div><div class="case-proof"><div class="table-scroll"><table><caption class="sr-only">서보 오류 재개 차단 시험 결과</caption><thead><tr><th scope="col">시험 조건</th><th scope="col">확인 결과</th></tr></thead><tbody><tr><td>오류 ON + 재개</td><td>정지 유지</td></tr><tr><td>오류 OFF + 재개 없음</td><td>정지 유지</td></tr><tr><td>오류 OFF + 재개 입력</td><td>재개 허용</td></tr></tbody></table></div><div class="media-slot compact" data-media="interlock" data-title="오류 지속·해소·재개 시험" data-description="해당 시험의 시뮬레이터 녹화 또는 캡처를 추가합니다."></div></div></div>
+        <p class="evidence-note">최신 수정·시험 기록에 근거한 시뮬레이터 확인 결과입니다. 실장비 전체 운전 검증과 구분했습니다.</p>
+      </article>
+      <article class="case secondary-case"><header class="case-header"><span class="scope-label">연결 설정 점검</span><h3>시뮬레이터 기동 오류 해결</h3><p>GX Works3 설치 요구 메시지를 확인한 뒤, GX Works2 환경에 맞게 연결 대상을 GX Simulator2로 변경했습니다.</p></header>
+        <div class="feature-pair evidence-pair"><figure><img src="assets/simulator-error.jpg" alt="GX Works3가 설치되지 않았다는 GT Simulator3의 오류 메시지" width="1000" height="500" loading="lazy"><figcaption>기동 오류 메시지 확인</figcaption></figure><figure><img src="assets/simulator-running.png" alt="GX Simulator2 연결로 MAIN 화면이 표시된 당시 기록" width="806" height="706" loading="lazy"><figcaption>연결 변경 후 MAIN 표시. 당시 기동 확인용 기록 화면입니다.</figcaption></figure></div>
+        <p class="evidence-note">이 사례는 PC 시뮬레이션 기동 확인이며, 실제 장비 통신 검증과 구분했습니다.</p>
+      </article>
+    </section>
+
+    <section id="verification" class="section section-tint" aria-labelledby="verification-title"><div class="wrap">
+      <div class="section-heading"><p class="eyebrow">VERIFICATION</p><h2 id="verification-title">확인한 결과와 수행 범위</h2><p>검증한 내용과 실장비 촬영 후 확정할 항목을 구분했습니다.</p></div>
+      <div class="verification-layout"><div class="table-scroll"><table><caption class="sr-only">프로젝트 검증 현황</caption><thead><tr><th scope="col">항목</th><th scope="col">현재 근거</th></tr></thead><tbody><tr><td>오류 지속 중 재개 차단</td><td>시뮬레이터 확인</td></tr><tr><td>오류 해소 후 정지 유지</td><td>시뮬레이터 확인</td></tr><tr><td>정상 공정·분류·적재</td><td data-result="operation">실장비 촬영 후 입력</td></tr><tr><td>반복 운전·Tact</td><td data-result="repeat">시험 횟수·측정값 입력</td></tr></tbody></table></div>
+      <div class="skills"><h3>프로젝트에서 정리한 역량</h3><dl><dt>요구사항 이해</dt><dd>소재별 처리 조건을 공정과 제어 조건으로 정리</dd><dt>기술 설명</dt><dd>작동 장면과 HMI로 기능과 운전 방법을 설명</dd><dt>문제 대응</dt><dd>증상·원인·수정 내용과 확인 결과를 연결해 정리</dd></dl></div></div>
+      <p class="technical-note">수행 범위: 공정 구성과 PLC·HMI 구현, 동작 검토와 문제 해결</p>
+    </div></section>
+
+    <section class="download-section wrap" aria-labelledby="download-title"><div><p class="eyebrow">PROJECT DOCUMENT</p><h2 id="download-title">프로젝트를 PDF로 보기</h2><p>같은 내용을 7페이지로 정리했습니다. 현재 파일은 미디어 삽입 전 버전입니다.</p></div><a class="button primary" href="assets/portfolio.pdf" download="이강희_자동화시스템_포트폴리오.pdf">포트폴리오 PDF 다운로드</a></section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><p><strong>이강희</strong><span>1개월 PLC 교육 기반 개인 최종 프로젝트</span></p><a data-notion-link hidden target="_blank" rel="noopener noreferrer">노션 버전 보기</a></div></footer>
+</body>
+</html>
