@@ -5,7 +5,7 @@ window.PROFILE = {
   name: "이강희",
   role: "로봇 기술영업 · 필드 엔지니어 지원",
   email: "",            // 예: "name@example.com"  (웹에는 이메일만 공개)
-  github: "",           // 예: "https://github.com/아이디"
+  github: "https://github.com/Kkang-HEE/plc-automation-portfolio",
   notion: "",           // 노션 페이지 공개 주소
   facts: [
     // [항목, 내용]  내용이 빈 칸이면 표시되지 않습니다.
