@@ -3,7 +3,7 @@
  */
 window.PROFILE = {
   name: "이강희",
-  role: "로봇 기술영업 · 필드 엔지니어 지원",
+  role: "",              // 예: "로봇 기술영업 · 필드 엔지니어 지원"  (비우면 표시 안 됨)
   email: "",            // 예: "name@example.com"  (웹에는 이메일만 공개)
   github: "https://github.com/Kkang-HEE/plc-automation-portfolio",
   notion: "https://psychedelic-grape-a7e.notion.site/428f1a5db390818bbd9fcd287b13dea1",

@@ -241,3 +241,5 @@ dialog .close{position:absolute;right:8px;top:6px;z-index:2;border:0;background:
 .versions li{background:var(--tint);border-radius:8px;padding:7px 11px;font-size:13.5px;position:relative}
 .versions li:not(:last-child)::after{content:"›";position:absolute;right:-7px;color:var(--muted)}
 .versions li.last{background:var(--accent-soft);color:var(--accent);font-weight:700}
+[data-p="role"]:empty{display:none}
+.role-inline::before{content:" · "}
