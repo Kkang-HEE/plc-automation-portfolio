@@ -9,7 +9,7 @@ window.PROFILE = {
   notion: "https://psychedelic-grape-a7e.notion.site/428f1a5db390818bbd9fcd287b13dea1",
   facts: [
     // [항목, 내용]  내용이 빈 칸이면 표시되지 않습니다.
-    ["교육", "로봇 분야 국비교육 과정 (PLC · HMI · 서보 실습)"],   // 과정명·기관·기간으로 바꿔 쓰면 더 좋습니다
+    ["교육", ""],
     ["학력", ""],
     ["자격", ""],
     ["어학", ""],
