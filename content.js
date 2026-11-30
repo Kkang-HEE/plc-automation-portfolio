@@ -6,7 +6,7 @@ window.PROFILE = {
   role: "로봇 기술영업 · 필드 엔지니어 지원",
   email: "",            // 예: "name@example.com"  (웹에는 이메일만 공개)
   github: "https://github.com/Kkang-HEE/plc-automation-portfolio",
-  notion: "",           // 노션 페이지 공개 주소
+  notion: "https://psychedelic-grape-a7e.notion.site/428f1a5db390818bbd9fcd287b13dea1",
   facts: [
     // [항목, 내용]  내용이 빈 칸이면 표시되지 않습니다.
     ["교육", "로봇 분야 국비교육 과정 (PLC · HMI · 서보 실습)"],   // 과정명·기관·기간으로 바꿔 쓰면 더 좋습니다
