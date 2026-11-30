@@ -1,54 +1,61 @@
 (() => {
-  "use strict";
-  const config = window.PORTFOLIO || {media:{},results:{}};
-  const menu = document.querySelector(".menu-toggle");
-  const nav = document.querySelector("#navigation");
-  const closeMenu = () => { nav.classList.remove("is-open"); menu.setAttribute("aria-expanded", "false"); };
-  menu.addEventListener("click", () => { const open = menu.getAttribute("aria-expanded") !== "true"; menu.setAttribute("aria-expanded", String(open)); nav.classList.toggle("is-open", open); });
-  nav.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
-  document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
-
-  function safeUrl(raw) {
-    if (!raw || typeof raw !== "string") return "";
-    try { const url = new URL(raw, document.baseURI); return ["http:","https:"].includes(url.protocol) ? url.href : ""; } catch { return ""; }
-  }
-  function youtubeId(url) {
-    const u = new URL(url);
-    let id = "";
-    if (["youtu.be","www.youtu.be"].includes(u.hostname)) id = u.pathname.split("/")[1];
-    if (["youtube.com","www.youtube.com","m.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].includes(u.hostname)) id = u.searchParams.get("v") || u.pathname.split("/").filter(Boolean).pop();
-    return /^[a-zA-Z0-9_-]{11}$/.test(id || "") ? id : "";
-  }
-  document.querySelectorAll("[data-media]").forEach(slot => {
-    const entry = config.media?.[slot.dataset.media] || {};
-    const videoUrl = safeUrl(entry.video), imageUrl = safeUrl(entry.image);
-    if (videoUrl) {
-      const id = youtubeId(videoUrl);
-      if (id) {
-        const frame = document.createElement("iframe");
-        frame.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
-        frame.title = slot.dataset.title; frame.loading = "lazy";
-        frame.allow = "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        frame.allowFullscreen = true; slot.append(frame); return;
-      }
-      if (/\.(mp4|webm)(?:$|[?#])/i.test(videoUrl)) {
-        const video = document.createElement("video");
-        video.src = videoUrl; video.controls = true; video.playsInline = true; video.preload = "metadata";
-        video.setAttribute("aria-label", slot.dataset.title); if(imageUrl) video.poster = imageUrl;
-        slot.append(video); return;
-      }
-    }
-    if (imageUrl) {
-      const img = document.createElement("img"); img.src = imageUrl; img.alt = slot.dataset.title; img.loading = "lazy"; slot.append(img); return;
-    }
-    const placeholder = document.createElement("div"); placeholder.className = "media-placeholder";
-    const mark = document.createElement("p"); mark.className = "media-mark"; mark.textContent = "＋"; mark.setAttribute("aria-hidden","true");
-    const title = document.createElement("h3"); title.textContent = slot.dataset.title;
-    const description = document.createElement("p"); description.textContent = slot.dataset.description;
-    const status = document.createElement("small"); status.textContent = "촬영 자료 준비 중";
-    placeholder.append(mark,title,description,status); slot.append(placeholder);
+  const P = window.PROFILE || {};
+  // 프로필 채우기 (빈 값은 숨김)
+  document.querySelectorAll('[data-p]').forEach(el => { const v = P[el.dataset.p]; if (v) el.textContent = v; });
+  const facts = document.getElementById('facts');
+  (P.facts || []).filter(([, v]) => v).forEach(([k, v]) => {
+    const dt = document.createElement('dt'); dt.textContent = k;
+    const dd = document.createElement('dd'); dd.textContent = v;
+    facts.append(dt, dd);
   });
-  document.querySelectorAll("[data-result]").forEach(el => { const value = config.results?.[el.dataset.result]; if(typeof value === "string" && value.trim()) el.textContent = value; });
-  const notionUrl = safeUrl(config.notionUrl);
-  if(notionUrl) document.querySelectorAll("[data-notion-link]").forEach(el => { el.href = notionUrl; el.hidden = false; });
+  const links = document.getElementById('links');
+  const addLink = (href, label) => { const a = document.createElement('a'); a.className = 'btn ghost'; a.href = href; a.textContent = label; if (!href.startsWith('mailto')) { a.target = '_blank'; a.rel = 'noopener'; } links.prepend(a); };
+  if (P.notion) addLink(P.notion, '노션');
+  if (P.github) addLink(P.github, 'GitHub');
+  if (P.email) addLink('mailto:' + P.email, P.email);
+
+  // 모바일 메뉴
+  const menu = document.getElementById('menu'), btn = document.querySelector('.menu-btn');
+  btn.addEventListener('click', () => { const o = menu.classList.toggle('open'); btn.setAttribute('aria-expanded', o); });
+  menu.addEventListener('click', e => { if (e.target.tagName === 'A') { menu.classList.remove('open'); btn.setAttribute('aria-expanded', false); } });
+
+  // 진행 바 + 현재 섹션 표시
+  const bar = document.querySelector('.progress span');
+  const navLinks = [...menu.querySelectorAll('a')];
+  const onScroll = () => {
+    const h = document.documentElement; bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const secObs = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('main section[id]').forEach(s => secObs.observe(s));
+
+  // HMI 탭
+  const tabs = document.querySelectorAll('[data-tab]');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', x === t));
+    document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  }));
+
+  // 보이는 동안만 루프 클립 재생
+  const vObs = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target; if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: .35 });
+  document.querySelectorAll('video[data-auto]').forEach(v => vObs.observe(v));
+
+  // 하이라이트 영상 팝업
+  const dlg = document.getElementById('player'), pv = dlg.querySelector('video');
+  document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
+    pv.src = b.dataset.play; dlg.showModal(); pv.play().catch(() => {});
+  }));
+  const close = () => { pv.pause(); dlg.close(); };
+  dlg.querySelector('.close').addEventListener('click', close);
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', () => pv.pause());
+
+  // 스크롤 등장 효과 (?static 이면 끔: 전체 캡처용)
+  if (location.search.includes('static')) { document.querySelectorAll('img[loading]').forEach(i => i.loading = 'eager'); return; }
+  const rObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rObs.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.sec-head,.summary article,.phase,.blocks div,.timeline li,.fit article,.split>div').forEach(el => { el.classList.add('reveal'); rObs.observe(el); });
 })();

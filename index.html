@@ -1,108 +1,413 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="이강희의 PLC·HMI 개인 프로젝트. 소재 분류·가공·자동 적재 공정과 서보 오류 재개 차단 문제 해결 과정을 정리했습니다.">
-  <meta name="theme-color" content="#142033">
-  <meta property="og:title" content="이강희 — 소재 분류·가공·적재 자동화 시스템">
-  <meta property="og:description" content="공정 구성, PLC·HMI 구현, 시뮬레이터 검증과 문제 해결 기록">
-  <meta property="og:type" content="website">
-  <title>이강희 | PLC 자동화 프로젝트</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
-  <script src="content.js" defer></script>
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이강희 | 소재 선별·적재 자동화 셀 프로젝트</title>
+<meta name="description" content="미쓰비시 PLC 실습 장비로 소재 판별·가공·서보 적재 공정을 직접 기획하고 래더와 HMI를 만들어 실장비에서 안정화한 기록입니다.">
+<meta property="og:title" content="이강희 | 자동화 셀 하나를 요구사항부터 현장 안정화까지">
+<meta property="og:description" content="PLC · HMI · 서보 프로젝트. 실장비 연속 운전 8개 처리, 평균 Tact 19.8초.">
+<meta property="og:image" content="assets/img/cell-front.jpg">
+<meta name="theme-color" content="#0e1626">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e1626'/%3E%3Cpath d='M8 22V10h4l4 6 4-6h4v12' stroke='%232f6bff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+<script src="content.js" defer></script>
+<script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">본문으로 이동</a>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#main">이강희<span>프로젝트 포트폴리오</span></a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation">메뉴</button>
-      <nav id="navigation" aria-label="주요 메뉴">
-        <a href="#process">공정</a><a href="#control">제어</a><a href="#troubleshooting">문제 해결</a><a href="#verification">검증</a>
-        <a class="pdf-link" href="assets/portfolio.pdf" download="이강희_자동화시스템_포트폴리오.pdf">PDF 다운로드</a>
-      </nav>
+<a class="skip" href="#main">본문으로 바로가기</a>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top"><span data-p="name">이강희</span><small>Automation Project</small></a>
+    <nav id="menu" aria-label="섹션">
+      <a href="#summary">요약</a><a href="#requirements">요구사항</a><a href="#design">설계</a><a href="#build">구현</a><a href="#hmi">HMI</a><a href="#result">결과</a><a href="#stabilize">안정화</a><a href="#handover">인수인계</a><a href="#fit">직무 연결</a>
+    </nav>
+    <a class="btn sm" href="assets/pdf/portfolio.pdf" download>PDF</a>
+    <button class="menu-btn" aria-controls="menu" aria-expanded="false">메뉴</button>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">로봇 국비교육 · PLC 과정 개인 프로젝트 · 2026.11</p>
+      <h1>자동화 셀 하나를<br><em>요구사항 정리부터 현장 안정화까지</em><br>직접 해 봤습니다.</h1>
+      <p class="lead">미쓰비시 PLC 실습 장비로 소재를 판별하고, 가공하고, 서보로 창고에 쌓는 공정을 만들었습니다. 공정 기획부터 래더와 HMI 초안까지 직접 짰고, 실제 장비에 올려 돌려 보면서 로직을 일곱 번 고쳤습니다.</p>
+      <div class="hero-cta">
+        <button class="btn primary" data-play="assets/video/highlight.mp4">▶ 시연 영상 보기 <span>1분 31초</span></button>
+        <a class="btn ghost" href="#stabilize">고친 기록부터 보기</a>
+      </div>
+      <p class="who"><strong data-p="name">이강희</strong> · <span data-p="role">로봇 기술영업 · 필드 엔지니어 지원</span></p>
     </div>
-  </header>
+    <figure class="hero-media">
+      <button class="poster" data-play="assets/video/highlight.mp4" aria-label="시연 영상 재생">
+        <video src="assets/video/loop-hero.mp4" poster="assets/img/cell-front.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <span class="play" aria-hidden="true"></span>
+      </button>
+      <figcaption>실습 장비 전경. 위쪽 GOT2000 HMI, 가운데 PLC 랙, 오른쪽 서보 승강축과 3단 창고.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap">
+    <ul class="kpis" aria-label="핵심 수치">
+      <li><b>8<small>개</small></b><span>실장비 연속 운전으로 자동 처리<br>(금속 6 · 비금속 2)</span></li>
+      <li><b>19.8<small>초</small></b><span>평균 Tact<br>(HMI 실측 표시값)</span></li>
+      <li><b>7<small>번</small></b><span>시운전·검토 중 고친 로직<br>(버전 기록 근거)</span></li>
+      <li><b>22<small>종</small></b><span>원인·조치까지 적어 둔 알람</span></li>
+    </ul>
+  </div>
+</section>
 
-  <main id="main">
-    <section class="hero wrap" aria-labelledby="project-title">
-      <div class="hero-copy">
-        <p class="eyebrow">PLC · HMI · SERVO</p>
-        <h1 id="project-title">소재 분류·가공·적재<br>자동화 시스템</h1>
-        <p class="hero-intro">PLC 수업에서 배운 내용을 연결해 만든 개인 최종 프로젝트입니다. 소재별 처리 경로를 나누고, 서보 오류가 남아 있을 때 운전 재개를 막는 조건까지 확인했습니다.</p>
-        <dl class="project-facts"><div><dt>기간</dt><dd>1개월</dd></div><div><dt>형태</dt><dd>개인 최종 프로젝트</dd></div><div><dt>환경</dt><dd>Q03UDV · GX Works2 · GT Designer3</dd></div></dl>
-        <div class="hero-actions"><a class="button primary" href="#demo">전체 공정 시연</a><a class="text-link" href="#troubleshooting">문제 해결 과정 보기</a></div>
+<!-- SUMMARY -->
+<section class="sec" id="summary">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">00 요약</span><h2>30초 요약</h2><p>시간이 없으시면 이 네 칸만 보셔도 됩니다.</p></header>
+    <div class="summary">
+      <article><h3>무엇을</h3><p>원형·사각, 금속·비금속 소재를 구분해서 원형은 드릴 가공 후 분류하고, 금속만 서보로 좌·우 3단 창고에 쌓는 셀입니다. 비금속은 배출합니다.</p></article>
+      <article><h3>내가 한 일</h3><p>과제 요구 정리, 공정 순서 기획, I/O·스텝 구성, 래더(GX Works2)와 HMI(GT Designer3) 초안 작성, 서보 위치 티칭, 실장비 시운전과 값 조정. AI는 제 초안을 검토·보강하는 데 썼습니다.</p></article>
+      <article><h3>결과</h3><p>11월 25일 실장비 연속 운전에서 소재 8개를 자동 처리했고 좌·우 창고 6칸이 모두 찼습니다. HMI에 찍힌 평균 Tact는 19.8초였습니다.</p></article>
+      <article><h3>배운 것</h3><p>정상 동작보다 <strong>멈췄을 때 어떻게 다시 시작하느냐</strong>가 훨씬 손이 많이 갔습니다. 알람, 이어하기, 초기화, 만창 처리에 시간을 제일 많이 썼습니다.</p></article>
+    </div>
+    <dl class="spec">
+      <div><dt>기간</dt><dd>약 1개월 (2026.11)</dd></div>
+      <div><dt>형태</dt><dd>개인 프로젝트 · 국비교육 PLC 파트 최종 과제</dd></div>
+      <div><dt>PLC</dt><dd>MELSEC Q03UDV · 위치결정 모듈 · 래더 약 1,490스텝</dd></div>
+      <div><dt>HMI</dt><dd>GOT2000 (800×600) · 5개 화면 + 확인 팝업</dd></div>
+      <div><dt>툴</dt><dd>GX Works2 · GT Designer3 · GX Simulator2 · Python(검증 보조)</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 01 REQUIREMENTS -->
+<section class="sec tint" id="requirements">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">01 요구사항</span><h2>과제를 받고 제일 먼저 범위부터 나눴습니다</h2>
+      <p>과제 목록에는 기능이 스무 개 넘게 적혀 있었습니다. 한 달 안에 전부 넣기는 어려워서, <strong>장비로 직접 확인할 수 있는가</strong>와 <strong>처음 보는 사람도 바로 이해할 수 있는가</strong>를 기준으로 범위를 나눴습니다.</p></header>
+    <div class="table-wrap">
+    <table class="req">
+      <thead><tr><th>받은 요구</th><th>제가 정한 방식</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><td>금속/비금속, 원형/사각 구분 적재</td><td>사각 금속은 좌측, 원형 금속은 우측 3단 창고. 비금속은 배출</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>자동/수동, 연속/단속</td><td>MAIN 화면에서 선택. 수동 점검은 자동 정지 상태에서만 허용</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>Tact time 측정</td><td>현재·평균 Tact를 HMI에 표시하고 정상 범위(10~16초)를 같이 그림</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>비상정지 후 처리 선택</td><td>알람 리셋 뒤 <b>이어하기</b>와 <b>초기화</b>를 따로 고르게 분리</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>창고 비움 버튼</td><td>좌·우가 모두 차면 정지 → 비운 뒤 버튼을 누르면 수량 0, 원점 복귀 후 대기</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>공정·서보 메시지, 날짜·시간 표시</td><td>상단 바에 현재 스텝 문구(31개 상태)와 시계</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>설비 점검(수동 동작)</td><td>실린더 7개, 모터 2개, 진공, 램프·부저를 한 화면에서 점검</td><td><span class="tag ok">구현</span></td></tr>
+        <tr><td>언어 전환(한/영)</td><td>영문 화면 시안까지 만들고 실제 적용은 다음 단계로 남김</td><td><span class="tag mid">설계</span></td></tr>
+        <tr><td>병렬 동작 (공급 실린더 미리 전진 등)</td><td>안정적으로 한 바퀴 도는 게 먼저라고 판단해 제외. 개선 과제로 남김</td><td><span class="tag no">보류</span></td></tr>
+        <tr><td>선택 층·칸 이동 적재, 이중 적재</td><td>장비 구조상 효과 대비 위험이 커서 제외</td><td><span class="tag no">보류</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">원본 과제 목록과 제 구상 메모는 <a href="#appendix">부록</a>에 있습니다.</p>
+  </div>
+</section>
+
+<!-- 02 DESIGN -->
+<section class="sec" id="design">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">02 공정 설계</span><h2>사각 소재 먼저, 원형은 가공한 뒤에</h2>
+      <p>가공이 없는 사각 소재를 먼저 처리하고, 드릴 가공이 들어가는 원형 소재를 뒤에 두었습니다. 한 단계씩 끝나는 걸 센서로 확인한 뒤에만 다음으로 넘어가게 했습니다.</p></header>
+    <div class="flow" role="img" aria-label="공정 흐름: Phase 0 원위치 확인, Phase 1 사각 소재, Phase 2 원형 소재">
+      <div class="phase">
+        <h3><span>Phase 0</span>원위치 확인</h3>
+        <ol><li>실린더 7개 후진·상승 센서 확인</li><li>서보 원점 복귀</li><li>원형·사각 공급 센서 확인</li></ol>
       </div>
-      <figure class="hero-figure"><img src="assets/equipment-overview.jpg" alt="컨베이어, 실린더와 좌우 3단 적재 창고로 구성한 프로젝트 장비" width="1280" height="1100" fetchpriority="high"><figcaption>프로젝트 장비 구성. 최종 운전 장면은 촬영 후 추가합니다.</figcaption></figure>
-    </section>
+      <div class="phase">
+        <h3><span>Phase 1</span>사각 소재 ×3</h3>
+        <ol><li>분배 실린더로 내보냄 → 컨베이어</li><li>용량형 S1 + 유도형 S2로 재질 판별</li><li><b>금속</b>: 스토퍼에서 세움 → 서보 흡착 → 좌측 창고 1~3층</li><li><b>비금속</b>: 스토퍼 없이 컨베이어 끝으로 통과 배출</li><li>사각 센서가 2초 연속 꺼지면 Phase 2</li></ol>
+      </div>
+      <div class="phase">
+        <h3><span>Phase 2</span>원형 소재 ×3</h3>
+        <ol><li>공급 실린더로 내보냄</li><li>드릴 기동 → 가공 실린더 하강, 2초 가공 → 상승</li><li>분배 → 재질 판별</li><li><b>금속</b>: 우측 창고 1~3층</li><li><b>비금속</b>: 배출 실린더로 밀어냄</li></ol>
+      </div>
+    </div>
+    <div class="two">
+      <figure class="annot">
+        <img src="assets/img/cell-front.jpg" alt="실습 장비 정면 사진" width="1280" height="720" loading="lazy">
+        <span style="left:42%;top:8%">GOT2000 HMI</span>
+        <span style="left:30%;top:27%">PLC Q03UDV 랙</span>
+        <span style="left:70%;top:30%">서보 승강축</span>
+        <span style="left:55%;top:47%">진공 흡착</span>
+        <span style="left:20%;top:52%">드릴 가공</span>
+        <span style="left:36%;top:70%">재질 판별 S1·S2</span>
+        <span style="left:55%;top:84%">좌·우 3단 창고</span>
+        <figcaption>실제로 쓴 장비. 사각 금속은 창고 왼쪽 열, 원형 금속은 오른쪽 열에 쌓입니다.</figcaption>
+      </figure>
+      <div class="io">
+        <h3>I/O 구성</h3>
+        <p>장비 할당표를 기준으로 썼고, 램프·버튼 번호는 장비 사진을 보고 맞췄습니다.</p>
+        <ul class="io-list">
+          <li><b>입력 29점</b> 실린더 끝 센서 14 · 흡착 감지 1 · 소재·재질·스토퍼 센서 5 · 엔코더 1 · 푸시버튼 8</li>
+          <li><b>출력 23점</b> 솔레노이드 12 · 진공 1 · 드릴·컨베이어 모터 2 · 램프 7 · 부저 1</li>
+          <li><b>서보</b> 위치결정 데이터 P1~P5를 <code>ZP.PSTRT1</code>로 기동</li>
+        </ul>
+        <p class="small">버튼 PB1~PB7은 HMI 버튼과 같은 기능으로 묶었습니다. HMI가 꺼져도 장비 앞에서 같은 조작을 할 수 있게요.</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section id="demo" class="section wrap" aria-labelledby="demo-title">
-      <div class="section-heading"><p class="eyebrow">DEMONSTRATION</p><h2 id="demo-title">전체 공정 시연</h2><p>공급부터 가공, 재질 판별과 적재까지 이어지는 흐름을 보여줍니다.</p></div>
-      <div class="media-slot demo-slot" data-media="demo" data-title="전체 공정 시연" data-description="최종 프로그램으로 촬영한 전체 공정 영상이 들어갈 자리입니다."></div>
-    </section>
+<!-- 03 BUILD -->
+<section class="sec tint" id="build">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">03 제어 구현</span><h2>래더는 일곱 덩어리로 나눠 짰습니다</h2>
+      <p>스텝마다 SET/RST를 늘어놓으면 나중에 어디서 꼬였는지 찾기 어려워서, 한 스텝이 끝나면 비트를 한 칸씩 밀어 다음으로 넘기는 <code>BSFL</code> 방식을 썼습니다. 금속/비금속, 사각/원형 분기는 점프로 처리했습니다.</p></header>
+    <div class="blocks">
+      <div><i>1</i><b>초기설정 · 서보 준비 · 모드</b><span>원점 상태, 자동/수동, 연속/단속</span></div>
+      <div><i>2</i><b>운전 · 정지 · 비상 · 알람</b><span>시작 조건, 사이클 정지, 재개 차단</span></div>
+      <div><i>3</i><b>재질 판별 · 창고 상태</b><span>S1·S2 판정 래치, 좌·우 적재 수량</span></div>
+      <div><i>4</i><b>스텝 전환</b><span>분기 점프 → BSFL (M10~M38)</span></div>
+      <div><i>5</i><b>스텝별 동작</b><span>메시지 · 타이머 · 카운터 · Tact 연산</span></div>
+      <div><i>6</i><b>램프 · 부저</b><span>운전/준비/사각/원형/비상/알람/만창</span></div>
+      <div><i>7</i><b>서보 수동 · 티칭 · ROM 쓰기</b><span>JOG, 원점 복귀, 위치 저장</span></div>
+    </div>
+    <div class="two align-center">
+      <div>
+        <h3 class="h3">서보 적재는 로봇 티칭과 같은 방식으로 생각했습니다</h3>
+        <p>로봇팔은 아니지만, 위치를 손으로 맞춰 저장해 두고 순서대로 불러 쓰는 구조는 같다고 봤습니다. JOG로 높이를 맞추고 [티칭]을 누르면 현재 위치가 저장되고, ROM 쓰기를 해 두면 전원을 꺼도 남습니다.</p>
+        <table class="mini">
+          <thead><tr><th>No</th><th>위치</th><th>실제 티칭값</th></tr></thead>
+          <tbody><tr><td>P1</td><td>중간(대기)</td><td>90 mm</td></tr><tr><td>P2</td><td>흡착 위치</td><td>175 mm</td></tr><tr><td>P3</td><td>창고 1층</td><td>165 mm</td></tr><tr><td>P4</td><td>창고 2층</td><td>95 mm</td></tr><tr><td>P5</td><td>창고 3층</td><td>23 mm</td></tr></tbody>
+        </table>
+        <p class="small">P2에서 흡착 → 층 위치로 이동 → 흡착 실린더 전진 → 진공 해제 → 후진 → P1 복귀. 동작 사이에는 1초씩 간격을 두었습니다.</p>
+      </div>
+      <figure class="clip"><video src="assets/video/loop-servo.mp4" poster="assets/video/loop-servo.jpg" muted loop playsinline preload="none" data-auto></video><figcaption>SERVO 화면에서 JOG·티칭 후 축이 움직이는 장면</figcaption></figure>
+    </div>
+    <div class="seq">
+      <h3 class="h3">실제 동작 순서 (영상 프레임)</h3>
+      <div class="strip">
+        <figure><img src="assets/img/seq-pick-20.jpg" alt="" loading="lazy"><figcaption>① 사각 금속이 스토퍼에 멈춤</figcaption></figure>
+        <figure><img src="assets/img/seq-pick-23.jpg" alt="" loading="lazy"><figcaption>② 서보가 P2로 내려와 흡착</figcaption></figure>
+        <figure><img src="assets/img/seq-pick-25.jpg" alt="" loading="lazy"><figcaption>③ 들어 올려 층 위치로</figcaption></figure>
+        <figure><img src="assets/img/seq-pick-27.jpg" alt="" loading="lazy"><figcaption>④ 창고에 내려놓고 복귀</figcaption></figure>
+      </div>
+      <div class="strip">
+        <figure><img src="assets/img/seq-reject-65.jpg" alt="" loading="lazy"><figcaption>① 원형 비금속(빨강)이 센서 앞 통과</figcaption></figure>
+        <figure><img src="assets/img/seq-reject-69.jpg" alt="" loading="lazy"><figcaption>② 두 센서 모두 반응 없음 → 비금속</figcaption></figure>
+        <figure><img src="assets/img/seq-reject-71.jpg" alt="" loading="lazy"><figcaption>③ 배출 위치 도착</figcaption></figure>
+        <figure><img src="assets/img/seq-reject-73.jpg" alt="" loading="lazy"><figcaption>④ 배출 실린더로 박스에 밀어 넣음</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section id="process" class="section section-tint" aria-labelledby="process-title">
-      <div class="wrap">
-        <div class="section-heading"><p class="eyebrow">PROCESS</p><h2 id="process-title">소재에 따라 처리 경로를 나눴습니다</h2><p>사각 소재를 우선 처리하고, 원형 소재는 가공한 뒤 분류하도록 구성했습니다.</p></div>
-        <div class="process-layout">
-          <figure class="process-photo"><img src="assets/process-overview.jpg" alt="소재 공급부, 컨베이어와 적재 창고의 배치" width="1280" height="1200" loading="lazy"><figcaption>공급부와 이송부, 적재 창고를 연결한 장비 구성</figcaption></figure>
-          <ol class="process-list">
-            <li><h3>소재 공급</h3><p>원형·사각 소재의 공급 센서 상태를 확인합니다.</p></li>
-            <li><h3>가공</h3><p>원형 소재는 드릴 가공을 거쳐 다음 공정으로 이송합니다.</p></li>
-            <li><h3>재질 판별</h3><p>용량형·유도형 센서 신호를 확인해 재질을 판별합니다.</p></li>
-            <li><h3>경로 분기</h3><p>비금속은 배출하고, 금속은 적재 경로로 이송합니다.</p></li>
-            <li><h3>서보 적재</h3><p>사각은 좌측, 원형은 우측 3단 창고에 적재합니다.</p></li>
-          </ol>
+<!-- 04 HMI -->
+<section class="sec" id="hmi">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">04 HMI</span><h2>장비 앞에 선 사람 입장에서 만들었습니다</h2>
+      <p>처음 보는 사람이 화면만 보고 "지금 뭘 하고 있고, 멈추면 뭘 눌러야 하는지" 알 수 있게 하는 게 목표였습니다. 화면을 먼저 그려 보고(설계 시안), GT Designer3로 옮겨 실제 GOT에 올렸습니다.</p></header>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="main">MAIN</button><button role="tab" data-tab="seq">SEQUENCE</button><button role="tab" data-tab="servo">SERVO</button><button role="tab" data-tab="manual">MANUAL</button><button role="tab" data-tab="alarm">ALARM</button>
+    </div>
+    <div class="tab-panels">
+      <div class="panel" data-panel="main">
+        <figure><img src="assets/img/hmi-real-main.jpg" alt="실제 GOT에 띄운 MAIN 화면" loading="lazy"><figcaption>실제 GOT 화면 (사진 보정)</figcaption></figure>
+        <ul><li>상단 바에 <b>지금 스텝 문구</b>, 운전/수동/정지, 알람 개수</li><li>공정 그림에 서보 현재 높이와 실린더 상태</li><li>창고 6칸을 색으로: 빈칸 · 다음 적재 · 적재 완료</li><li>금속/비금속/전체 수량, 현재·평균 Tact</li><li>버튼마다 PB 번호를 같이 써서 장비 버튼과 대응</li></ul>
+      </div>
+      <div class="panel" data-panel="seq" hidden>
+        <figure><img src="assets/img/hmi-real-seq.jpg" alt="SEQUENCE 화면" loading="lazy"><figcaption>실제 GOT 화면 (사진 보정)</figcaption></figure>
+        <ul><li>27개 스텝이 진행되면서 지나간 단계와 현재 단계를 표시</li><li>가공 횟수·시간, 배출 대기, 서보 동작 간격, <b>동작 감시 시간</b>을 화면에서 바로 수정 (입력 범위 제한)</li><li>재질 판별 결과와 사각/원형별 Tact</li><li>생산 수량 리셋, 창고 비움 완료 버튼</li></ul>
+      </div>
+      <div class="panel" data-panel="servo" hidden>
+        <figure><img src="assets/img/hmi-real-servo.jpg" alt="SERVO 화면" loading="lazy"><figcaption>실제 GOT 화면 (사진 보정)</figcaption></figure>
+        <ul><li>축 위치를 세로 막대로 그리고 P1~P5 위치를 같이 표시</li><li>현재 위치·속도, 축 에러·경고 코드</li><li>JOG 상승/하강, 저속/고속, 기계·고속 원점, 에러 리셋</li><li>P1~P5 티칭 → [이동]으로 바로 확인 → ROM 쓰기</li><li>자동 운전 중에는 버튼이 흐려지고 동작하지 않음</li></ul>
+      </div>
+      <div class="panel" data-panel="manual" hidden>
+        <figure><img src="assets/img/hmi-real-manual.jpg" alt="MANUAL 화면" loading="lazy"><figcaption>실제 GOT 화면 (사진 보정)</figcaption></figure>
+        <ul><li>실린더 7개를 전진/후진 버튼으로 하나씩 점검, 끝 센서 램프로 확인</li><li>드릴·컨베이어 모터는 누르는 동안만 동작</li><li>진공 ON/OFF와 흡착 감지, 램프·부저 일괄 테스트</li><li>센서·푸시버튼 입력 모니터</li><li><b>점검 조건</b>을 화면에 적어 둠: 수동 모드 + 자동 정지 + 비상정지 아님</li></ul>
+      </div>
+      <div class="panel" data-panel="alarm" hidden>
+        <figure><img src="assets/img/hmi-design-alarm.png" alt="ALARM 화면 설계 시안" loading="lazy"><figcaption>설계 시안 (알람이 걸린 예시 상태)</figcaption></figure>
+        <ul><li>현재 알람 번호와 <b>원인·조치 문구</b>를 크게</li><li>알람 이력(발생·복구 시각)</li><li>알람 리셋 → <b>이어하기</b> 또는 <b>초기화</b>를 사람이 고름</li><li>초기화는 확인 팝업을 한 번 더 거침</li><li>부저 정지, 비상 해제</li></ul>
+      </div>
+    </div>
+    <details class="design-note"><summary>화면 설계 시안 보기 (한글·영문)</summary>
+      <div class="gallery">
+        <img src="assets/img/hmi-design-main.png" alt="MAIN 설계 시안" loading="lazy">
+        <img src="assets/img/hmi-design-main-en.png" alt="MAIN 영문 설계 시안" loading="lazy">
+        <img src="assets/img/hmi-design-popup.png" alt="초기화 확인 팝업 시안" loading="lazy">
+        <img src="assets/img/hmi-design-manual.png" alt="MANUAL 설계 시안" loading="lazy">
+      </div>
+      <p class="small">GOT 해상도(800×600)에 맞춰 먼저 그린 시안입니다. 영문 화면은 시안 단계까지 만들었습니다.</p>
+    </details>
+  </div>
+</section>
+
+<!-- 05 RESULT -->
+<section class="sec dark" id="result">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">05 결과</span><h2>실장비에서 처음부터 끝까지 돌려 봤습니다</h2>
+      <p>11월 25일 저녁, 최종 프로그램으로 처음부터 끝까지 한 번에 돌린 기록입니다. 숫자는 제가 따로 잰 게 아니라 HMI에 찍힌 값을 그대로 옮겼습니다.</p></header>
+    <div class="result">
+      <div class="video-box">
+        <video controls preload="none" poster="assets/video/highlight-poster.jpg" playsinline>
+          <source src="assets/video/highlight.mp4" type="video/mp4">
+        </video>
+        <p class="small">1분 31초 · 장비 전경 → 재질 판별·배출 → 흡착·적재 → HMI(8배속) → 서보 티칭 → 수동 점검 → 알람 복구</p>
+      </div>
+      <figure class="proof">
+        <img src="assets/img/hmi-real-result.jpg" alt="운전 종료 직후 MAIN 화면: 금속 6, 비금속 2, 전체 8, 현재 Tact 20.1초, 평균 Tact 19.8초, 창고 좌우 3/3" loading="lazy">
+        <figcaption>운전이 끝난 직후의 MAIN 화면 (19:01:32)</figcaption>
+      </figure>
+    </div>
+    <ul class="kpis on-dark">
+      <li><b>8<small>개</small></b><span>금속 6 · 비금속 2</span></li>
+      <li><b>6/6<small>칸</small></b><span>좌측 사각 3 · 우측 원형 3</span></li>
+      <li><b>19.8<small>초</small></b><span>평균 Tact (마지막 20.1초)</span></li>
+      <li><b>1<small>컷</small></b><span>0개 → 8개까지 끊지 않고 촬영</span></li>
+    </ul>
+    <div class="honest">
+      <h3>솔직히 아쉬운 점</h3>
+      <p>HMI에 정상 범위를 10~16초로 잡아 뒀는데 실제 평균은 19.8초였습니다. 서보 동작마다 넣은 1초 간격과 흡착 확인 대기가 쌓인 것으로 보고 있지만, 구간별로 재 보지는 못했습니다. 기록도 연속 운전 한 번이라 반복 성공률을 말할 수는 없습니다. 다음에는 구간별 시간을 먼저 찍어 보고, 공급 실린더를 미리 내보내는 병렬 동작으로 줄여 보고 싶습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 STABILIZE -->
+<section class="sec" id="stabilize">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">06 시운전·안정화</span><h2>일곱 번 고친 기록</h2>
+      <p>고칠 때마다 이전 파일을 날짜를 붙여 남겨 뒀습니다. 그 버전들을 비교해서 무엇을 왜 바꿨는지 정리했습니다. 각 항목에 어디서 확인했는지 같이 적었습니다.</p></header>
+    <ol class="timeline">
+      <li>
+        <div class="tl-head"><span class="tl-no">#1</span><h3>서보 에러가 남아 있는데 '이어하기'가 먹히는 조건</h3><span class="tag sim">GX Simulator2</span></div>
+        <div class="tl-body">
+          <p><b>원인</b> 에러가 <em>발생한 순간</em>만 정지 조건에 걸고, 에러가 <em>계속 남아 있는 상태</em>는 재개 조건에서 보지 않았습니다.</p>
+          <p><b>조치</b> 재개 조건에 <code>ANI M61</code>, 공통 정지 조건에 <code>OR M61</code> 추가. 알람을 지우는 것과 운전을 다시 허락하는 것을 분리했습니다.</p>
+          <table class="mini"><thead><tr><th>시험</th><th>결과</th></tr></thead><tbody><tr><td>에러 ON + 이어하기</td><td>정지 유지</td></tr><tr><td>에러 OFF + 입력 없음</td><td>정지 유지</td></tr><tr><td>에러 OFF + 이어하기</td><td>재개</td></tr></tbody></table>
         </div>
+      </li>
+      <li>
+        <div class="tl-head"><span class="tl-no">#2</span><h3>사각 소재가 남았는데 원형 단계로 넘어갈 수 있는 문제</h3><span class="tag sim">로직 시뮬레이션</span></div>
+        <div class="tl-body"><p><b>원인</b> 사각 공급 센서(X10)가 순간적으로 꺼지는 것도 '소재 없음'으로 읽었습니다.</p><p><b>조치</b> X10이 <b>2초 연속</b> 꺼져 있을 때만 없음으로 판단하도록 타이머(T45 K20)를 넣었습니다.</p></div>
+      </li>
+      <li>
+        <div class="tl-head"><span class="tl-no">#3</span><h3>창고가 다 차면 어떻게 할지 정해져 있지 않았음</h3><span class="tag sim">로직 시뮬레이션</span></div>
+        <div class="tl-body"><p><b>조치</b> 좌·우 수량이 모두 3이면 실린더 복귀 → 원점 복귀 → 수량 0 → "창고를 비운 뒤 시작하세요"를 띄우고 정지. 한쪽만 찼을 때는 전체 초기화를 하지 않게 했습니다. 작업 중에 누른 '창고 비움' 요청은 지금 소재를 끝낸 다음 처리합니다.</p></div>
+      </li>
+      <li>
+        <div class="tl-head"><span class="tl-no">#4 · #5</span><h3>배출 실린더 유지 시간 1.0초 → 0.5초 → 0.2초</h3><span class="tag ok">실장비</span></div>
+        <div class="tl-body"><p>비금속을 밀어낸 뒤 실린더가 나가 있는 시간은 사이클 시간에 그대로 더해집니다. 소재가 박스에 떨어지는지 보면서 두 번에 나눠 줄였고, 0.2초에서도 배출이 되는 장면을 영상으로 남겼습니다.</p></div>
+      </li>
+      <li>
+        <div class="tl-head"><span class="tl-no">#6 · #7</span><h3>스토퍼를 언제 다시 올릴지 두 번 바꿈</h3><span class="tag ok">실장비</span></div>
+        <div class="tl-body"><p>처음에는 적재가 끝나면 바로 원위치였고, 다음엔 배출 단계 동안 내려 둔 채로 유지했습니다. 최종적으로는 <b>다음 소재를 분배할 때</b>, 실린더들이 원위치인 걸 확인하고 올리도록 바꿨습니다. 다음 소재가 컨베이어에 올라오기 전에만 올라와 있으면 되기 때문입니다.</p></div>
+      </li>
+    </ol>
+    <div class="versions" aria-label="버전 기록">
+      <h3 class="h3">버전 기록 <small>(괄호는 명령어 목록 줄 수)</small></h3>
+      <ol><li>초안 (995)</li><li>M61 재개 차단 (997)</li><li>사각 2초 확인 (1000)</li><li>순차 공급·만창 (1131)</li><li>배출 0.5초</li><li>배출 0.2초</li><li>스토퍼 유지 (1137)</li><li class="last">최종: 다음 분배 시 스토퍼 상승 (1151)</li></ol>
+    </div>
+    <p class="note">태그 표시: <span class="tag ok">실장비</span> 장비에서 돌려 보며 조정 · <span class="tag sim">시뮬레이터</span> PC에서 확인한 것으로, 물리 동작 검증과 구분합니다.</p>
+  </div>
+</section>
+
+<!-- 07 HANDOVER -->
+<section class="sec tint" id="handover">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">07 인수인계</span><h2>제가 없어도 다시 돌릴 수 있게</h2>
+      <p>장비를 넘겨받은 사람이 멈춘 이유를 혼자 찾을 수 있어야 한다고 생각했습니다. 그래서 알람마다 <b>어느 센서를 보고, 무엇을 하고, 어떤 순서로 재개하는지</b>까지 적었습니다.</p></header>
+    <div class="two">
+      <div>
+        <div class="alarm-card">
+          <div class="ac-top"><span>ALM 01</span>공급 실린더 전진 미완료 (X01)</div>
+          <p><b>조치</b> 에어·호스, 소재 걸림, CS2 센서 위치 확인</p>
+          <p><b>재개</b> 해결 후 [알람 리셋] → [이어하기]</p>
+        </div>
+        <p>실린더가 정해진 시간(기본 10초) 안에 끝 센서에 닿지 않으면 해당 알람이 뜹니다. 감시 시간은 SEQUENCE 화면에서 바꿀 수 있습니다.</p>
+        <details><summary>알람 22종 전체 보기</summary>
+          <ul class="alarm-list">
+            <li>01 공급 실린더 전진 미완료 (X01)</li><li>02 공급 실린더 후진 미완료 (X00)</li><li>04 가공 실린더 하강 미완료 (X05)</li><li>06 가공 실린더 상승 미완료 (X04)</li><li>07 분배 실린더 전진 미완료 (X03)</li><li>08 분배 실린더 후진 미완료 (X02)</li><li>09 재질 판별 센서 미감지 (X11)</li><li>10 스토퍼·창고 실린더 위치 미완료</li><li>11 소재 스토퍼 미도착 (X13)</li><li>12 서보 흡착 위치 이동 지연</li><li>13 흡착 미감지 (X0C)</li><li>14 서보 층 이동 지연</li><li>15 스토퍼 상승 미완료 (X08)</li><li>16 흡착 실린더 전진 미완료 (X0B)</li><li>17 흡착 해제 안 됨 (X0C)</li><li>18 흡착 실린더 후진 미완료 (X0A)</li><li>20 서보 중간 위치 복귀 지연</li><li>23 배출 실린더 전진 미완료 (X07)</li><li>25 배출 실린더 후진 미완료 (X06)</li><li>27 창고 실린더 후진 미완료 (X0D)</li><li>90 서보 축 에러 (D1009)</li><li>91 서보 기동 이상</li>
+          </ul>
+          <p class="small">알람 번호는 멈춘 스텝 번호와 맞췄습니다. 번호만 보고 어느 동작에서 멈췄는지 알 수 있게요.</p>
+        </details>
       </div>
-    </section>
-
-    <section id="control" class="section wrap" aria-labelledby="control-title">
-      <div class="section-heading"><p class="eyebrow">CONTROL</p><h2 id="control-title">동작의 완료 조건을 확인하며 다음 단계로</h2><p>센서 신호와 위치 데이터를 기준으로 각 동작을 연결했습니다.</p></div>
-      <div class="feature-pair">
-        <article><div class="media-slot" data-media="classification" data-title="소재 판별과 분기" data-description="금속·비금속이 서로 다른 경로로 이동하는 장면을 추가합니다."></div><h3>센서 신호에 따른 경로 분기</h3><p>용량형·유도형 센서로 재질을 판별하고 소재별 배출·적재 경로를 나눴습니다.</p></article>
-        <article><div class="media-slot" data-media="stacking" data-title="흡착과 층별 적재" data-description="흡착, 층 이동, 적재와 중간 복귀 장면을 추가합니다."></div><h3>위치 데이터에 따른 적재</h3><p>P2에서 흡착하고 P3~P5로 적재합니다. 작업 후에는 P1 중간 위치로 복귀하도록 구성했습니다.</p></article>
+      <div class="stack">
+        <figure><img src="assets/img/hmi-real-alarm.jpg" alt="실제 GOT ALARM 화면" loading="lazy"><figcaption>실제 ALARM 화면. 리셋 후 이어하기/초기화를 고르는 구조</figcaption></figure>
+        <figure class="clip"><video src="assets/video/loop-manual.mp4" poster="assets/video/loop-manual.jpg" muted loop playsinline preload="none" data-auto></video><figcaption>MANUAL 화면으로 실린더를 하나씩 움직여 보는 장면</figcaption></figure>
       </div>
-      <p class="technical-note">BSFL로 단계 전환을 구성하고, D0로 현재 공정 단계를 표시했습니다.</p>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <section id="hmi" class="section section-tint" aria-labelledby="hmi-title">
-      <div class="wrap">
-        <div class="section-heading"><p class="eyebrow">OPERATION</p><h2 id="hmi-title">운전·설정·점검을 나눈 HMI</h2><p>MAIN, SEQUENCE, SERVO, MANUAL, ALARM의 5개 화면으로 구성했습니다.</p></div>
-        <div class="hmi-layout"><div class="media-slot" data-media="hmiMain" data-title="MAIN 운전 화면" data-description="현재 공정, 수량과 적재량을 확인하는 최종 화면을 추가합니다."></div><div class="hmi-details"><div class="media-slot" data-media="hmiServo" data-title="SERVO 위치·점검" data-description="서보 상태와 점검 화면을 추가합니다."></div><div class="media-slot" data-media="hmiAlarm" data-title="ALARM 원인·조치" data-description="현재 알람과 조치 내용을 확인하는 화면을 추가합니다."></div></div></div>
-        <p class="technical-note">운전 중 확인할 정보와 설정·점검 기능을 화면별로 구분했습니다.</p>
-      </div>
-    </section>
+<!-- 08 HOW I WORKED -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">08 일한 방식</span><h2>제가 한 것과 AI와 같이 한 것</h2>
+      <p>숨길 이유가 없다고 생각해서 그대로 적습니다. 판단과 초안은 제가 했고, AI는 검토와 보강에 썼습니다.</p></header>
+    <div class="split">
+      <div><h3>제가 한 것</h3><ul><li>과제 요구 정리와 범위 결정, 공정 순서 기획</li><li>I/O 할당 확인, 스텝·알람 구조 잡기</li><li>래더 초안 작성, GX Works2 입력·수정</li><li>HMI 화면 구성 초안, GT Designer3 배치</li><li>서보 위치 티칭, 실장비 시운전과 값 조정</li><li>촬영, 버전 기록 정리</li></ul></div>
+      <div><h3>AI와 같이 한 것</h3><ul><li>래더 초안 검토 의견, 빠진 조건 찾기</li><li>시나리오를 반복해서 돌려 보는 Python 로직 시뮬레이터</li><li>HMI 배경·버튼 이미지 정리, 배치표 작성</li><li>문서·주석 다듬기</li></ul><p class="small">AI가 낸 결과는 그대로 쓰지 않고 시뮬레이터와 실제 장비에서 다시 확인했습니다.</p></div>
+    </div>
+    <h3 class="h3">로직 시뮬레이션으로 확인한 시나리오 7개</h3>
+    <ul class="checks">
+      <li>가공 중 센서가 잠깐 꺼져도 '소재 없음'으로 넘어가지 않고 다음 사각 소재 진행</li>
+      <li>사각 3개가 모두 끝나야 원형 단계 시작</li>
+      <li>양쪽 창고가 다 차면 복귀 → 원점 → 수량 0 → 정지 유지</li>
+      <li>한쪽만 찼을 때는 전체 초기화 안 함</li>
+      <li>대기 중에는 운전 비트가 남아 있어도 '창고 비움' 버튼 동작</li>
+      <li>작업 중 누른 비움 요청은 그 소재가 끝날 때까지 유지</li>
+      <li>운전이 막힌 상태에서도 버튼 요청은 사라지지 않음</li>
+    </ul>
+    <p class="note">스캔 1회를 100ms로 본 로직 확인입니다. 실제 실린더 속도나 센서 타이밍까지 본 건 아닙니다.</p>
+  </div>
+</section>
 
-    <section id="troubleshooting" class="section wrap" aria-labelledby="trouble-title">
-      <div class="section-heading"><p class="eyebrow">TROUBLESHOOTING</p><h2 id="trouble-title">문제 해결 기록</h2><p>어떤 조건에서 문제가 생겼고, 무엇을 바꿔 확인했는지 정리했습니다.</p></div>
-      <article class="case primary-case">
-        <header class="case-header"><span class="scope-label">GX Simulator2 검증</span><h3>서보 오류가 남아 있으면 재개를 차단</h3><p>알람을 지우는 동작과 운전을 다시 허가하는 조건을 분리했습니다.</p></header>
-        <div class="case-columns"><div class="case-story">
-          <h4>확인한 문제</h4><p>서보 오류(M61)가 남은 상태에서 알람 리셋 후 이어하기를 누르는 조건을 확인했습니다.</p>
-          <h4>원인과 수정</h4><p>오류 발생 순간의 처리에 더해, 지속 중인 오류를 재개 조건에서 직접 확인할 필요가 있었습니다.</p>
-          <div class="logic-change"><p>재개 조건에 <code>ANI M61</code> 추가</p><p>공통 정지 조건에 <code>OR M61</code> 추가</p></div>
-        </div><div class="case-proof"><div class="table-scroll"><table><caption class="sr-only">서보 오류 재개 차단 시험 결과</caption><thead><tr><th scope="col">시험 조건</th><th scope="col">확인 결과</th></tr></thead><tbody><tr><td>오류 ON + 재개</td><td>정지 유지</td></tr><tr><td>오류 OFF + 재개 없음</td><td>정지 유지</td></tr><tr><td>오류 OFF + 재개 입력</td><td>재개 허용</td></tr></tbody></table></div><div class="media-slot compact" data-media="interlock" data-title="오류 지속·해소·재개 시험" data-description="해당 시험의 시뮬레이터 녹화 또는 캡처를 추가합니다."></div></div></div>
-        <p class="evidence-note">최신 수정·시험 기록에 근거한 시뮬레이터 확인 결과입니다. 실장비 전체 운전 검증과 구분했습니다.</p>
-      </article>
-      <article class="case secondary-case"><header class="case-header"><span class="scope-label">연결 설정 점검</span><h3>시뮬레이터 기동 오류 해결</h3><p>GX Works3 설치 요구 메시지를 확인한 뒤, GX Works2 환경에 맞게 연결 대상을 GX Simulator2로 변경했습니다.</p></header>
-        <div class="feature-pair evidence-pair"><figure><img src="assets/simulator-error.jpg" alt="GX Works3가 설치되지 않았다는 GT Simulator3의 오류 메시지" width="1000" height="500" loading="lazy"><figcaption>기동 오류 메시지 확인</figcaption></figure><figure><img src="assets/simulator-running.png" alt="GX Simulator2 연결로 MAIN 화면이 표시된 당시 기록" width="806" height="706" loading="lazy"><figcaption>연결 변경 후 MAIN 표시. 당시 기동 확인용 기록 화면입니다.</figcaption></figure></div>
-        <p class="evidence-note">이 사례는 PC 시뮬레이션 기동 확인이며, 실제 장비 통신 검증과 구분했습니다.</p>
-      </article>
-    </section>
+<!-- 09 FIT -->
+<section class="sec tint" id="fit">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">09 직무 연결</span><h2>이 경험으로 할 수 있는 일</h2>
+      <p>로봇 회사의 기술영업, 필드 엔지니어, 사업개발 공고를 읽어 보면 결국 같은 흐름을 요구한다고 느꼈습니다. 고객 공정을 이해하고, 어디까지 자동화할지 정하고, 현장에 올려 안정화하고, 넘겨주는 일입니다. 규모는 작지만 그 흐름을 한 바퀴 돌아 봤습니다.</p></header>
+    <div class="fit">
+      <article><h3>기술영업 · 세일즈 엔지니어</h3><ul><li>요구 20여 개 중 범위를 나눈 경험 → 고객 요구를 '할 것/나중에 할 것'으로 정리</li><li>영상과 HMI로 동작을 설명 → 데모 시연, 기술 설명</li><li>처리 수량, Tact를 숫자로 → 도입 효과를 숫자로 말하기</li></ul></article>
+      <article><h3>필드 · 솔루션 엔지니어</h3><ul><li>센서·실린더·서보 연동 시운전 → 현장 셋업, 연동 테스트</li><li>일곱 번의 수정과 버전 기록 → 이슈 관리, 안정화</li><li>알람 22종, 수동 점검 화면 → 고객 교육, 인수인계 자료</li></ul></article>
+      <article><h3>사업개발 · TAM</h3><ul><li>공정 흐름을 단계와 시간으로 쪼개 봄 → 공정 분석</li><li>Tact 19.8초 vs 목표 16초 → 개선 여지를 근거와 함께 제안</li><li>창고 적재·만창 관리 → 물류 자동화(AMR·WMS)와의 연결 이해</li></ul></article>
+    </div>
+    <div class="next">
+      <h3>다음에 해 보고 싶은 것</h3>
+      <p>병렬 동작으로 Tact 줄이기, 10회 이상 반복 운전 데이터 쌓기, 창고가 차면 AMR이 와서 가져가는 시나리오처럼 셀 바깥과 연결해 보기.</p>
+    </div>
+  </div>
+</section>
 
-    <section id="verification" class="section section-tint" aria-labelledby="verification-title"><div class="wrap">
-      <div class="section-heading"><p class="eyebrow">VERIFICATION</p><h2 id="verification-title">확인한 결과와 수행 범위</h2><p>검증한 내용과 실장비 촬영 후 확정할 항목을 구분했습니다.</p></div>
-      <div class="verification-layout"><div class="table-scroll"><table><caption class="sr-only">프로젝트 검증 현황</caption><thead><tr><th scope="col">항목</th><th scope="col">현재 근거</th></tr></thead><tbody><tr><td>오류 지속 중 재개 차단</td><td>시뮬레이터 확인</td></tr><tr><td>오류 해소 후 정지 유지</td><td>시뮬레이터 확인</td></tr><tr><td>정상 공정·분류·적재</td><td data-result="operation">실장비 촬영 후 입력</td></tr><tr><td>반복 운전·Tact</td><td data-result="repeat">시험 횟수·측정값 입력</td></tr></tbody></table></div>
-      <div class="skills"><h3>프로젝트에서 정리한 역량</h3><dl><dt>요구사항 이해</dt><dd>소재별 처리 조건을 공정과 제어 조건으로 정리</dd><dt>기술 설명</dt><dd>작동 장면과 HMI로 기능과 운전 방법을 설명</dd><dt>문제 대응</dt><dd>증상·원인·수정 내용과 확인 결과를 연결해 정리</dd></dl></div></div>
-      <p class="technical-note">수행 범위: 공정 구성과 PLC·HMI 구현, 동작 검토와 문제 해결</p>
-    </div></section>
+<!-- PROFILE / CONTACT -->
+<section class="sec" id="contact">
+  <div class="wrap contact">
+    <div>
+      <p class="eyebrow">CONTACT</p>
+      <h2><span data-p="name">이강희</span></h2>
+      <p data-p="role">로봇 기술영업 · 필드 엔지니어 지원</p>
+      <dl class="facts" id="facts"></dl>
+    </div>
+    <div class="links" id="links">
+      <a class="btn primary" href="assets/pdf/portfolio.pdf" download>포트폴리오 PDF</a>
+    </div>
+  </div>
+</section>
 
-    <section class="download-section wrap" aria-labelledby="download-title"><div><p class="eyebrow">PROJECT DOCUMENT</p><h2 id="download-title">프로젝트를 PDF로 보기</h2><p>같은 내용을 7페이지로 정리했습니다. 현재 파일은 미디어 삽입 전 버전입니다.</p></div><a class="button primary" href="assets/portfolio.pdf" download="이강희_자동화시스템_포트폴리오.pdf">포트폴리오 PDF 다운로드</a></section>
-  </main>
-  <footer class="site-footer"><div class="wrap footer-inner"><p><strong>이강희</strong><span>1개월 PLC 교육 기반 개인 최종 프로젝트</span></p><a data-notion-link hidden target="_blank" rel="noopener noreferrer">노션 버전 보기</a></div></footer>
+<!-- APPENDIX -->
+<section class="sec tint" id="appendix">
+  <div class="wrap">
+    <header class="sec-head"><span class="num">부록</span><h2>원본 자료</h2></header>
+    <details><summary>받은 과제 목록 (원본)</summary><img src="assets/img/brief-goal.jpg" alt="과제 목록 원본" loading="lazy"></details>
+    <details><summary>스텝 메시지 31개 (한/영)</summary>
+      <ul class="alarm-list cols">
+        <li>S01 공급 실린더 전진</li><li>S02 공급 실린더 후진</li><li>S03 드릴 모터 기동</li><li>S04 가공 실린더 하강</li><li>S05 가공 중</li><li>S06 가공 실린더 상승</li><li>S07 분배 실린더 전진</li><li>S08 분배 실린더 후진</li><li>S09 컨베이어 이송 · 재질 판별 중</li><li>S10 스토퍼 하강 · 창고 열 선택</li><li>S11 소재 도착 대기</li><li>S12 서보 → 흡착 위치 이동</li><li>S13 진공 흡착</li><li>S14 서보 → 적재 층 이동</li><li>S15 스토퍼 상승 · 대기</li><li>S16 흡착 실린더 전진</li><li>S17 진공 해제 · 적재</li><li>S18 흡착 실린더 후진</li><li>S19 대기</li><li>S20 서보 → 중간 위치 복귀</li><li>S21 사이클 완료</li><li>S22 배출 위치 도착 대기</li><li>S23 배출 실린더 전진</li><li>S24 배출 유지</li><li>S25 배출 실린더 후진</li><li>S26 통과 배출 (컨베이어 끝)</li><li>S27 창고 실린더 후진 (Phase 1 종료)</li><li>0 대기 · 시작 버튼을 누르세요</li><li>30 초기화 · 원위치 / 원점복귀 중</li><li>40 작업 완료 · 모든 소재 처리</li><li>41 창고 만창 · 창고를 비운 뒤 시작하세요</li>
+      </ul>
+    </details>
+    <details><summary>PLC 랙 사진</summary><img src="assets/img/plc-rack.jpg" alt="Q03UDV PLC 랙" loading="lazy" style="max-width:520px"></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 <span data-p="name">이강희</span> · 로봇 국비교육 PLC 과정 개인 프로젝트 · 사진과 영상은 직접 촬영</div></footer>
+
+<dialog id="player"><button class="close" aria-label="닫기">×</button><video controls playsinline></video></dialog>
 </body>
 </html>

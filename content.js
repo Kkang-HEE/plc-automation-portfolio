@@ -1,21 +1,19 @@
-/* 사진·영상을 추가할 때 이 파일의 경로/주소만 수정하세요.
- * image: "assets/파일명.jpg" 또는 https 이미지 주소
- * video: YouTube 주소 또는 "assets/파일명.mp4"
- * 비어 있는 항목에는 촬영 준비 안내가 표시됩니다.
+/* 개인 정보는 여기만 고치면 사이트 전체에 반영됩니다.
+ * 값이 비어 있는 줄은 화면에 나오지 않습니다. (빈칸 상태로 공개돼도 어색하지 않게)
  */
-window.PORTFOLIO = {
-  notionUrl: "",
-  media: {
-    demo:           { image: "", video: "" },
-    classification: { image: "", video: "" },
-    stacking:       { image: "", video: "" },
-    hmiMain:        { image: "", video: "" },
-    hmiServo:       { image: "", video: "" },
-    hmiAlarm:       { image: "", video: "" },
-    interlock:      { image: "", video: "" }
-  },
-  results: {
-    operation: "실장비 촬영 후 입력",
-    repeat: "시험 횟수·측정값 입력"
-  }
+window.PROFILE = {
+  name: "이강희",
+  role: "로봇 기술영업 · 필드 엔지니어 지원",
+  email: "",            // 예: "name@example.com"  (웹에는 이메일만 공개)
+  github: "",           // 예: "https://github.com/아이디"
+  notion: "",           // 노션 페이지 공개 주소
+  facts: [
+    // [항목, 내용]  내용이 빈 칸이면 표시되지 않습니다.
+    ["교육", "로봇 분야 국비교육 과정 (PLC · HMI · 서보 실습)"],   // 과정명·기관·기간으로 바꿔 쓰면 더 좋습니다
+    ["학력", ""],
+    ["자격", ""],
+    ["어학", ""],
+    ["운전면허", ""],
+    ["경력", ""]
+  ]
 };
